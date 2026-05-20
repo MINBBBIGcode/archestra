@@ -79,7 +79,7 @@ export const SESSION_ID_HEADER = "X-Archestra-Session-Id";
 
 /**
  * Header name for interaction source.
- * Indicates where the request originated from (e.g., "chat", "chatops:slack", "email").
+ * Indicates where the request originated from (e.g., "chat", "chatops:slack", "chatops:whatsapp", "email").
  * Internal-only header — external API requests default to "api".
  */
 export const SOURCE_HEADER = "X-Archestra-Source";

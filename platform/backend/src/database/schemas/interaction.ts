@@ -71,7 +71,7 @@ const interactionsTable = pgTable(
     sessionSource: varchar("session_source"),
     /**
      * Where the request originated from.
-     * Values: 'api', 'chat', 'chatops:slack', 'chatops:ms-teams', 'email', null
+     * Values: 'api', 'chat', 'chatops:slack', 'chatops:ms-teams', 'chatops:whatsapp', 'email', null
      * Internal callers set this via X-Archestra-Source header.
      * External API requests default to 'api'.
      */

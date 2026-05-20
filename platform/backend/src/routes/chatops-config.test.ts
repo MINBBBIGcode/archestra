@@ -13,6 +13,7 @@ vi.mock("@/agents/chatops/chatops-manager", () => ({
     reinitialize: reinitializeMock,
     getMSTeamsProvider: vi.fn(() => null),
     getSlackProvider: vi.fn(() => null),
+    getWhatsAppProvider: vi.fn(() => null),
     processMessage: vi.fn(),
     getAccessibleChatopsAgents: vi.fn(),
   },
@@ -144,6 +145,65 @@ describe("PUT /api/chatops/config/slack", () => {
       appLevelToken: "",
     });
 
+    expect(reinitializeMock).toHaveBeenCalledTimes(1);
+
+    await app.close();
+  });
+});
+
+describe("PUT /api/chatops/config/whatsapp", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() =>
+        Promise.resolve({
+          ok: true,
+          json: () =>
+            Promise.resolve({
+              id: "123456789",
+              display_phone_number: "+15551234567",
+            }),
+        }),
+      ),
+    );
+  });
+
+  test("saves config to DB and reinitializes", async () => {
+    const app = createFastifyInstance();
+    await app.register(chatopsRoutes);
+
+    const response = await app.inject({
+      method: "PUT",
+      url: "/api/chatops/config/whatsapp",
+      payload: {
+        enabled: true,
+        phoneNumberId: "123456789",
+        businessAccountId: "987654321",
+        appSecret: "app-secret",
+        verifyToken: "verify-token",
+        accessToken: "access-token",
+        userEmailMap: {
+          "15551234567": "user@example.com",
+        },
+      },
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({ success: true });
+
+    const dbConfig = await ChatOpsConfigModel.getWhatsAppConfig();
+    expect(dbConfig).toEqual({
+      enabled: true,
+      phoneNumberId: "123456789",
+      businessAccountId: "987654321",
+      appSecret: "app-secret",
+      verifyToken: "verify-token",
+      accessToken: "access-token",
+      userEmailMap: {
+        "15551234567": "user@example.com",
+      },
+    });
     expect(reinitializeMock).toHaveBeenCalledTimes(1);
 
     await app.close();
